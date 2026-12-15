@@ -1,0 +1,8 @@
+<application>
+  <nav>
+    <view name="wmem_overview" />
+    <view name="wmem_metrics" />
+    <search label="TA-wmem Events" search="index=main sourcetype=wmem:status" />
+    <view name="license" />
+  </nav>
+</application>

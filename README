@@ -1,0 +1,50 @@
+TA-wmem
+=======
+
+Collects Windows memory health via Win32_OperatingSystem and
+Win32_PageFileUsage: total/available MB and percent, pagefile allocated/used
+MB and percent, plus the top-5 processes by working set. The TA-memwatch
+analog: alarm when available memory drops below 5% or pagefile usage exceeds
+90% (window has no OOM-killer; pagefile pressure is the swap analog).
+
+Emits JSON status events to index=main (sourcetype wmem:status) and flat
+numeric metrics to index=metrics (sourcetype wmem:metrics) every 300s
+(mirroring TA-memwatch's interval), with overview and metrics dashboards
+and the full BentleyPC license stack.
+
+Architecture note (Windows family)
+----------------------------------
+Collectors are PowerShell (.ps1) invoked through two-line batch shims (.bat)
+registered as script:// inputs - Windows UFs ship no Python. Shared logic
+lives in wmem_common.ps1; status/metrics inputs are thin wrappers. Golden
+JSON fixtures captured from a live Windows Server 2025 VM live in
+tests/fixtures and are unit-tested on the build host (pytest tests/).
+
+Status event shape (index=main, sourcetype=wmem:status)
+-------------------------------------------------------
+    {"status":"ok|alarm|absent|error","mem_total_mb":N,"mem_available_mb":N,
+     "mem_available_pct":F,"pagefile_total_mb":N,"pagefile_used_mb":N,
+     "pagefile_used_pct":F,"top_procs":[{"name":S,"mb":N},...<=5],
+     "collected":"<UTC ISO8601>"}
+
+Metrics event shape (index=metrics, sourcetype=wmem:metrics)
+------------------------------------------------------------
+    {"mem_total_mb":N,"mem_available_mb":N,"mem_available_pct":F,
+     "pagefile_used_pct":F,"top_proc_mb":N}
+
+Index-time config: props.conf sets INDEXED_EXTRACTIONS = json (lowercase!)
+and KV_MODE = none for the metrics sourcetype, TRANSFORMS metric_name="wmem",
+and METRIC-SCHEMA-TRANSFORMS with measures _NUMS_EXCEPT_ host.
+
+Deployment
+----------
+See specs/2026-12-15-windows-ta-family-ops.md (receiver + UF runbook,
+icacls/CRLF/restart steps, receiver-local overrides, license stack).
+Windows UF: icacls the TA dir after scp; bats need CRLF; clean
+stop/start and verify the splunkd PID changed. Linux receivers: disable the
+.bat inputs and enable license_beacon.py via local/inputs.conf.
+
+License
+-------
+Source-available; see LICENSE. Commercial use requires a paid license from
+BentleyPC LLC.

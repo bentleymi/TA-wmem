@@ -1,0 +1,1 @@
+{"status":"ok","mem_total_mb":8191,"mem_available_mb":6886,"mem_available_pct":84.07,"pagefile_total_mb":1280,"pagefile_used_mb":0,"pagefile_used_pct":0,"top_procs":[{"name":"powershell","mb":177},{"name":"splunkd","mb":101},{"name":"MsMpEng","mb":92},{"name":"powershell","mb":77},{"name":"dwm","mb":46}],"collected":"2026-12-15T20:41:45Z"}

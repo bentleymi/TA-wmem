@@ -1,0 +1,97 @@
+<dashboard version="1.1" theme="light">
+  <label>TA-wmem Metrics</label>
+  <description>Index-time metrics over index=metrics (sourcetype wmem:metrics); series prefixed 'wmem.'.</description>
+  <!-- TA-LIC-VIZ: keep this block; do not hand-edit -->
+  <row>
+    <panel>
+      <title>License status (TA-wmem)</title>
+      <single>
+        <search>
+          <query>index=main sourcetype="ta_license:status" app="TA-wmem" [| rest /services/server/info | eval host=splunk_server | fields host] earliest=-3h | stats latest(status) as st | eval value=if(st==&quot;active&quot;,"Licensed","Unlicensed") | table value</query>
+          <done>
+            <condition match="$result.value$ == &quot;Licensed&quot;">
+              <eval token="wmem_lic_ok">"1"</eval>
+              <unset token="wmem_lic_missing"/>
+            </condition>
+            <condition>
+              <eval token="wmem_lic_missing">"1"</eval>
+              <unset token="wmem_lic_ok"/>
+            </condition>
+          </done>
+        </search>
+        <option name="mapping">[{"color":"#2e7d32","value":"Licensed"},{"color":"#c62828","value":"Unlicensed"}]</option>
+        <option name="underLabel">key beacon within 24h - click to open the License page</option>
+        <drilldown>
+          <link>/app/TA-wmem/license</link>
+        </drilldown>
+      </single>
+    </panel>
+    <panel depends="$wmem_lic_ok$">
+      <title>Licensed</title>
+      <single>
+        <search>
+          <query>| makeresults | eval value="Licensed" | fields value</query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="mapping">[{"color":"#2e7d32","value":"Licensed"}]</option>
+        <option name="underLabel">Thanks for supporting BentleyPC development!</option>
+      </single>
+    </panel>
+    <panel depends="$wmem_lic_missing$">
+      <title>Commercial use of TA-wmem requires a paid license (evaluation, personal, lab use free)</title>
+      <table>
+        <search><query>| makeresults | eval buy="Buy License at bentleypc.com/TA-wmem", terms="License and Terms at bentleypc.com/TA-wmem/LICENSE.html" | fields buy terms</query></search>
+        <option name="drilldown">cell</option>
+        <option name="rowNumbers">false</option>
+        <option name="count">0</option>
+        <drilldown>
+          <condition field="buy"><link target="_blank">/static/app/TA-wmem/buy_license_wmem_metrics.html</link></condition>
+          <condition field="terms"><link target="_blank">/static/app/TA-wmem/buy_terms_wmem_metrics.html</link></condition>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>All wmem.* series</title>
+      <chart>
+        <search>
+          <query>| mstats avg("wmem.*") as "v*" where index=metrics by metric_name span=10m
+| rename v* as "wmem.*"</query>
+          <done/>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.chart.nullValueRendering">connect</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Available memory % vs pagefile used % (alarm signals)</title>
+      <chart>
+        <search>
+          <query>| mstats avg("wmem.mem_available_pct") as available_pct avg("wmem.pagefile_used_pct") as pagefile_pct where index=metrics by metric_name span=10m
+| rename available_pct as "wmem.mem_available_pct" pagefile_pct as "wmem.pagefile_used_pct"</query>
+          <done/>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.chart.nullValueRendering">connect</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Memory MB (total vs available) and top process</title>
+      <chart>
+        <search>
+          <query>| mstats avg("wmem.mem_total_mb") as total_mb avg("wmem.mem_available_mb") as available_mb avg("wmem.top_proc_mb") as top_proc_mb where index=metrics by metric_name span=10m
+| rename total_mb as "wmem.mem_total_mb" available_mb as "wmem.mem_available_mb" top_proc_mb as "wmem.top_proc_mb"</query>
+          <done/>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.chart.nullValueRendering">connect</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+</dashboard>
