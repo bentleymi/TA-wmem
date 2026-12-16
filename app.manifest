@@ -14,7 +14,7 @@
         "company": "BentleyPC LLC"
       }
     ],
-    "releaseDate": "11/18/2026",
+    "releaseDate": "12/16/2026",
     "description": "Collects Windows memory health via Win32_OperatingSystem/Win32_PageFileUsage: total/available MB and percent, pagefile usage, and the top-5 processes by working set; alarms when available memory drops below 5% or pagefile usage exceeds 90% (the TA-memwatch analog). Emits JSON status events to index=main (sourcetype wmem:status) and flat numeric metrics to index=metrics (sourcetype wmem:metrics) every 300s, with overview and metrics dashboards. Collectors are PowerShell scripts invoked through batch shims (no Python runtime required on Universal Forwarders).",
     "classification": {
       "intendedAudience": "IT",
